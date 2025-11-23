@@ -120,7 +120,8 @@ class Job:
         """
         Comparison between two Job objects.
 
-        Jobs are considered equal if they have the same category, rate and hours.
+        Jobs are considered equal if they have the same name, category,
+        rate, date and hours.
 
         Parameter:
             other (Job): another job object to compare to.
@@ -136,8 +137,10 @@ class Job:
         if not isinstance(other, Job):
             raise TypeError('Both must be an instance of Job.')
 
-        return (self.__category == other.get_category()
+        return (self.__name == other.get_name()
+                and self.__category == other.get_category()
                 and self.__rate == other.get_rate()
+                and self.__date == other.get_date()
                 and self.__hours == other.get_hours())
 
 
@@ -146,13 +149,14 @@ class Job:
         """
         Returns a hash value for the Job object.
 
-        The hash is based on the category, rate and hours to ensure consistency
-        with equality checks.
+        The hash is based on the name, category, rate, date and hours to
+        ensure consistency with equality checks.
 
         Return:
             int: hash value for the Job object.
         """
-        return hash((self.__category, self.__rate, self.__hours))
+        return hash((self.__name, self.__category, self.__rate,
+                     self.__date, self.__hours))
 
 
 
