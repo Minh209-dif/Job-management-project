@@ -1,16 +1,23 @@
+from job import Job
+
+
 class JobManager:
 
     def __init__(self, jobs=None):
-        pass
+        self.__jobs = []
+
+        if jobs is not None:
+            for i in jobs:
+                self.add_job(i)
 
     def get_jobs(self):
-        pass
+        return self.__jobs
 
     def __str__(self):
-        pass
+        return f'Job Manager: {'\n'.join(str(x) for x in self.__jobs)}'
 
     def __repr__(self):
-        pass
+        return f'JobManager({' ,'.join(repr(x) for x in self.__jobs)})'
 
     def add_job(self, job):
         pass
