@@ -67,11 +67,44 @@ class JobManager:
 
         return [i for i in self.__jobs if (i.get_name() == name) and (i.get_date() == date)]
 
+    def __jobs_index(self):
+        self.__jobs_index = {}
+        for i in self.__jobs:
+            name = i.get_name()
+            if name in self.__jobs_index:
+                self.__jobs_index[name].append(i)
+            else:
+                self.__jobs_index[name] = [i]
+
     def get_total_cost_per_name(self, names):
-        pass
+        if not isinstance(names, list):
+            raise TypeError(f'Names entered must be a list')
+
+        self.__jobs_index()
+        total_cost_per_name = {}
+        for i in names:
+            if i in self.__jobs_index:
+                total_cost_per_name[i] = sum(j.get_rate for j in self.__jobs_index[i])
+            else:
+                total_cost_per_name[i] = 0
+
+        return total_cost_per_name
 
     def get_category_count_per_name(self):
-        pass
+        self.__jobs_index()
+        total_category_count_per_name = {}
+        for key, value in self.__jobs_index.items():
+            category_dict = {}
+            for i in value:
+                if i.get_category() in category_dict:
+                    category_dict[i.get_category()] += 1
+                else:
+                    category_dict[i.get_category()] = 1
+            total_category_count_per_name[key] = category_dict
+
+        return total_category_count_per_name
+
+
 
     def load_from_file(self, file_name):
         pass
