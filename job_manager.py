@@ -1,43 +1,115 @@
+"""
+job_manager.py
+
+This module defines the Job Manager class, which represents a simple model of
+a job management system. This module stores all the job objects and allow
+the user to add, remove, edit, search, calculate simple cost and category per worker,
+store data in a file for subsequent re-use.
+"""
+
+#Import the job object
 from job import Job
 
 
 class JobManager:
+    """
+    Represents a job management system.
+
+    This system has several functions that the user can use to
+    add, remove, edit, search, calculate simple cost and category per worker,
+    store data in a file for subsequent re-use.
+    """
 
     def __init__(self, jobs=None):
+        """
+        Initialise a job management system.
+
+        Parameter:
+            jobs: this parameter is optional. If it is not provided, then initialise
+            the list of jobs objects to be an empty list, else, include the jobs to the list.
+        """
+
+        # Assign empty list first
         self.__jobs = []
 
+        # Assign the jobs from the parameter to the list
         if jobs is not None:
             for i in jobs:
                 self.add_job(i)
 
     def get_jobs(self):
+        """
+        Return the list of jobs in the job management system.
+
+        Return:
+            list: a list of jobs
+        """
         return self.__jobs
 
     def __str__(self):
+        """
+        Return a string version of all the jobs inside the job management system.
+
+        Return:
+            str: each job is listed on each line
+        """
         return f'Job Manager: {'\n'.join(str(x) for x in self.__jobs)}'
 
     def __repr__(self):
+        """
+        Return a formal string representation of all the jobs inside the job management system.
+        This version is intended for debugging and may be used to recreate the object in Python code.
+
+        Return:
+            str: a string with all the jobs inside the system
+        """
         return f'JobManager({' ,'.join(repr(x) for x in self.__jobs)})'
 
     def add_job(self, job):
+        """
+        Add a job to the list of the system.
+
+        Parameter:
+            job (Job): a job object to add.
+
+        Raise:
+            TypeError: if job is not a job object.
+            ValueError: if job added results in a worker who have to work for more than 8 hours a day.
+        """
+
+        #Type check
         if not isinstance(job, Job):
             raise TypeError(f'Can only add a job')
 
+        #Compute the total hours of working per day
         total_jobs_per_day = self.search_by_name_and_date(job.get_name(), job.get_date())
         total_hours = 0
         for i in total_jobs_per_day:
             total_hours += i.get_hours()
         total_hours += job.get_hours()
 
+        #Value check
         if total_hours < 8:
             self.__jobs.append(job)
         else:
             raise ValueError('The total hours exceed 8 hours')
 
     def remove_job(self, job):
+        """
+        Remove a job out of the system.
+
+        Parameter:
+            job (Job): a job object to remove.
+
+        Raise:
+            TypeError: if job is not a job object.
+        """
+
+        #Type check
         if not isinstance(job, Job):
             raise TypeError(f'Can only remove a job')
 
+        #Find and remove the job
         for i in self.__jobs:
             if i == job:
                 self.__jobs.remove(i)
@@ -46,12 +118,40 @@ class JobManager:
         pass
 
     def search_by_category(self, category):
+        """
+        Search for all the jobs with a specific category.
+
+        Parameter:
+            category (str): a category of the job.
+
+        Raise:
+            TypeError: if the category is not a string.
+
+        Return:
+            list: a list of jobs that match the category.
+        """
+
+        #Type check
         if not isinstance(category, str):
             raise TypeError(f'Category must be a string')
 
         return [i for i in self.__jobs if i.get_category() == category]
 
     def search_by_rate(self, rate):
+        """
+        Search for all the jobs with a specific rate.
+
+        Parameter:
+            rate (float): a rate of the job.
+
+        Raise:
+            TypeError: if the rate is not a float.
+
+        Return:
+            list: a list of jobs that match the rate.
+        """
+
+        #Type check
         if not isinstance(rate, float):
             raise TypeError(f'Rate must be a float')
         if rate < 0:
@@ -60,6 +160,21 @@ class JobManager:
         return [i for i in self.__jobs if i.get_rate() == rate]
 
     def search_by_name_and_date(self, name, date):
+        """
+        Search for all the jobs with a specific name and date.
+
+        Parameter:
+            name (str): name of the worker.
+            date (str): date of the job.
+
+        Raise:
+            TypeError: if any parameter has an invalid input.
+
+        Return:
+            list: a list of jobs that match the name and the date.
+        """
+
+        # Type check
         if not isinstance(name, str):
             raise TypeError(f'Name must be a string')
         if not isinstance(date, str):
@@ -68,6 +183,10 @@ class JobManager:
         return [i for i in self.__jobs if (i.get_name() == name) and (i.get_date() == date)]
 
     def __jobs_index(self):
+        """
+        Turn the job list into a dictionary with the key is the name of the worker.
+        Create a new dictionary embedded within the system: jobs_index.
+        """
         self.__jobs_index = {}
         for i in self.__jobs:
             name = i.get_name()
@@ -77,6 +196,19 @@ class JobManager:
                 self.__jobs_index[name] = [i]
 
     def get_total_cost_per_name(self, names):
+        """
+        Calculate the total cost of the work allocated in the system for each worker given by the user.
+
+        Parameter:
+            names (list of str): a list of names that the user wants to calculate the total cost.
+
+        Raise:
+            TypeError: if names is not a list of string.
+
+        Return:
+            dict: a dictionary that maps each worker found in names to the total cost.
+        """
+        #Type check
         if not isinstance(names, list):
             raise TypeError(f'Names entered must be a list')
 
@@ -91,6 +223,13 @@ class JobManager:
         return total_cost_per_name
 
     def get_category_count_per_name(self):
+        """
+        Calculate the total number of jobs per category per worker.
+
+        Return:
+            dict: a dictionary that maps name to a dictionary, that maps category to the total number of jobs
+            of that category found in the system.
+        """
         self.__jobs_index()
         total_category_count_per_name = {}
         for key, value in self.__jobs_index.items():
@@ -107,6 +246,9 @@ class JobManager:
 
 
     def load_from_file(self, file_name):
+        """
+        Read a csv file of job details and add them to the job management system.
+        """
         try:
             with open(file_name, 'r') as file:
                 for i in file[1:]:
@@ -117,7 +259,10 @@ class JobManager:
 
 
     def save_to_file(self, file_name):
-            with open(file_name, 'w') as file:
-                file.wrtie('name,category,rate,date,hours\n')
-                for i in self.__jobs:
-                    file.write(f'{i.get_name},{i.get_category},{i.get_rate},{i.get_date},{i.get_hours}\n')
+        """
+        Write to a csv file all job details found in the job management system.
+        """
+        with open(file_name, 'w') as file:
+            file.wrtie('name,category,rate,date,hours\n')
+            for i in self.__jobs:
+                file.write(f'{i.get_name},{i.get_category},{i.get_rate},{i.get_date},{i.get_hours}\n')
