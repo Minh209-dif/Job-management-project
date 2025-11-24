@@ -107,7 +107,17 @@ class JobManager:
 
 
     def load_from_file(self, file_name):
-        pass
+        try:
+            with open(file_name, 'r') as file:
+                for i in file[1:]:
+                    name, category, rate, date, hours = i.strip().split(',')
+                    self.add_job(Job(name, category, float(rate), date, int(hours)))
+        except FileNotFoundError:
+            print('Cannot find the file name')
+
 
     def save_to_file(self, file_name):
-        pass
+            with open(file_name, 'w') as file:
+                file.wrtie('name,category,rate,date,hours\n')
+                for i in self.__jobs:
+                    file.write(f'{i.get_name},{i.get_category},{i.get_rate},{i.get_date},{i.get_hours}\n')
