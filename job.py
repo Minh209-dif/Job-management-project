@@ -168,7 +168,7 @@ class Job:
              str: Job(comma-separated values of all job details).
         """
         return (f'Job("{self.get_name()}", "{self.get_category()}",'
-                f' "{self.get_rate()}", "{self.get_date()}", "{self.get_hours()}")')
+                f' {self.get_rate()}, "{self.get_date()}", {self.get_hours()})')
 
 
 
@@ -183,4 +183,4 @@ class Job:
             str: a string with attribute values of the job.
         """
         return (f'Job("{self.get_name()}", "{self.get_category()}",'
-                f' "{self.get_rate()}", "{self.get_date()}", "{self.get_hours()}")')
+                f' {self.get_rate()}, "{self.get_date()}", {self.get_hours()})')
