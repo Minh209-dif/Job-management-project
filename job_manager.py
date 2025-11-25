@@ -109,13 +109,33 @@ class JobManager:
         if not isinstance(job, Job):
             raise TypeError(f'Can only remove a job')
 
+        count = 0
         #Find and remove the job
         for i in self.__jobs:
             if i == job:
                 self.__jobs.remove(i)
+                count += 1
+
+        if count == 0:
+            raise ValueError('Cannot find the job to remove')
 
     def edit_job(self, old_job, new_job):
-        pass
+        """
+        Edit a job in the job management system.
+
+        Parameters:
+            old_job (Job): an old job in the job management system.
+            new_job (Job): a new job to replace the old job in the job management system.
+
+        Raise:
+            TypeError: if any parameter has an invalid input.
+            ValueError: if the system cannot find the old job or a new job results in a worker
+            who have to work for more than 8 hours a day.
+        """
+
+        self.remove_job(old_job)
+        self.add_job(new_job)
+
 
     def search_by_category(self, category):
         """
@@ -216,9 +236,7 @@ class JobManager:
         total_cost_per_name = {}
         for i in names:
             if i in self.__jobs_index:
-                total_cost_per_name[i] = sum(j.get_rate for j in self.__jobs_index[i])
-            else:
-                total_cost_per_name[i] = 0
+                total_cost_per_name[i] = sum((j.get_rate*j.get_hours) for j in self.__jobs_index[i])
 
         return total_cost_per_name
 
@@ -251,8 +269,12 @@ class JobManager:
         """
         try:
             with open(file_name, 'r') as file:
-                for i in file[1:]:
-                    name, category, rate, date, hours = i.strip().split(',')
+                line = file.readline()
+                while True:
+                    line = file.readline()
+                    if not line:
+                        break
+                    name, category, rate, date, hours = line.strip().split(',')
                     self.add_job(Job(name, category, float(rate), date, int(hours)))
         except FileNotFoundError:
             print('Cannot find the file name')
@@ -263,6 +285,11 @@ class JobManager:
         Write to a csv file all job details found in the job management system.
         """
         with open(file_name, 'w') as file:
-            file.wrtie('name,category,rate,date,hours\n')
+            file.write('name,category,rate,date,hours\n')
             for i in self.__jobs:
-                file.write(f'{i.get_name},{i.get_category},{i.get_rate},{i.get_date},{i.get_hours}\n')
+                name = i.get_name()
+                category = i.get_category()
+                rate = i.get_rate()
+                date = i.get_date()
+                hours = i.get_hours()
+                file.write(f'{name},{category},{rate},{date},{hours}\n')
