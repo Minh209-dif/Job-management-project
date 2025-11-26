@@ -186,3 +186,51 @@ def test_category_count_per_name():
     category_count = jm.get_category_count_per_name()
     assert category_count == {}
 
+def test_load_from_file():
+    csv_content = ('name,category,rate,date,hours'
+                   '\nMinh,Teaching,13.58,12/11/2025,4'
+                   '\nPaul,Teaching,13.58,12/11/2025,4')
+    with open('jobs.csv','w') as file:
+        file.write(csv_content)
+
+    # Load the file
+    jm = JobManager()
+    jm_test = JobManager()
+    jm.load_from_file('data.csv')
+
+    # Read from the file to get data to another job manager.
+    with open('data.csv','r') as file:
+        line = file.readline()
+        while True:
+            line = file.readline()
+            if not line:
+                break
+            name, category, rate, date, hours = line.strip().split(',')
+            jm_test.add_job(Job(name,category,float(rate),date,int(hours)))
+
+
+    # Check if the content is the same for two job managers
+    for i in range(len(jm.get_jobs())):
+        assert jm.get_jobs()[i] == jm_test.get_jobs()[i]
+
+    # Test invalid file name
+    with pytest.raises(FileNotFoundError):
+        jm.load_from_file('random_name.csv')
+
+def test_save_from_file():
+    j = Job('Minh', 'Teaching', 13.58, '12/11/2025', 4)
+    j1 = Job('Paul', 'Teaching', 13.58, '12/11/2025', 4)
+    jm = JobManager([j, j1])
+    jm.save_to_file('jobs.csv')
+
+    # Create a new test job manager to load from the recently write file
+    jm_test = JobManager()
+    jm_test.load_from_file('jobs.csv')
+
+    # Test if the content between two job managers is the same.
+    assert jm.get_jobs()[0] == jm_test.get_jobs()[0]
+    assert jm.get_jobs()[1] == jm_test.get_jobs()[1]
+
+    # Cannot save to a file that is not in csv format
+    with pytest.raises(TypeError):
+        jm.save_to_file('jobs')
