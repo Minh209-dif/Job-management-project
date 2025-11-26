@@ -202,7 +202,7 @@ class JobManager:
 
         return [i for i in self.__jobs if (i.get_name() == name) and (i.get_date() == date)]
 
-    def __jobs_index(self):
+    def __build_jobs_index(self):
         """
         Turn the job list into a dictionary with the key is the name of the worker.
         Create a new dictionary embedded within the system: jobs_index.
@@ -229,14 +229,14 @@ class JobManager:
             dict: a dictionary that maps each worker found in names to the total cost.
         """
         #Type check
+        self.__build_jobs_index()
         if not isinstance(names, list):
-            raise TypeError(f'Names entered must be a list')
+            raise TypeError('Names entered must be a list')
 
-        self.__jobs_index()
         total_cost_per_name = {}
         for i in names:
             if i in self.__jobs_index:
-                total_cost_per_name[i] = sum((j.get_rate*j.get_hours) for j in self.__jobs_index[i])
+                total_cost_per_name[i] = sum((j.get_rate()*j.get_hours()) for j in self.__jobs_index[i])
 
         return total_cost_per_name
 
@@ -248,7 +248,7 @@ class JobManager:
             dict: a dictionary that maps name to a dictionary, that maps category to the total number of jobs
             of that category found in the system.
         """
-        self.__jobs_index()
+        self.__build_jobs_index()
         total_category_count_per_name = {}
         for key, value in self.__jobs_index.items():
             category_dict = {}
