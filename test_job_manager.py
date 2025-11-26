@@ -77,6 +77,72 @@ def test_job_manager_edit_job_valid_and_invalid():
     with pytest.raises(ValueError):
         jm.edit_job(j2, j)
 
+def test_search_by_category():
+    j = Job('Minh', 'Cook', 14.12, '12/11/2025', 6)
+    j1 = Job('David', 'Teaching', 14.12, '12/11/2025', 3)
+    j2 = Job('Paul', 'Teaching', 14.12, '12/11/2025', 3)
+    jm = JobManager([j,j1,j2])
+
+    # Test the search by category method (if there is and if there is not).
+    search = jm.search_by_category('Teaching')
+    assert isinstance(search, list)
+    assert all(item in search for item in (j1,j2))
+    assert j not in search
+
+    search = jm.search_by_category('Cleaning')
+    assert search == []
+
+    # Test invalid category (category must be a string)
+    with pytest.raises(TypeError):
+        search = jm.search_by_category(['Teaching', 'Cook'])
+
+def test_search_by_rate():
+    j = Job('Minh', 'Cook', 10.3, '12/11/2025', 6)
+    j1 = Job('David', 'Teaching', 14.12, '12/11/2025', 3)
+    j2 = Job('Paul', 'Teaching', 14.12, '12/11/2025', 3)
+    jm = JobManager([j,j1,j2])
+
+    # Test the search by rate method (if there is and if there is not).
+    search = jm.search_by_rate(14.12)
+    assert isinstance(search, list)
+    assert all(item in search for item in (j1,j2))
+    assert j not in search
+
+    search = jm.search_by_rate(25.25)
+    assert search == []
+
+    # Test invalid rate (rate must be a float)
+    with pytest.raises(TypeError):
+        search = jm.search_by_rate('14.12')
+
+def test_search_by_name_and_date():
+    j = Job('Minh', 'Cook', 10.3, '12/11/2025', 2)
+    j1 = Job('Minh', 'Teaching', 12.12, '2/1/2025',2)
+    j2 = Job('David', 'Cleaning', 12.12, '2/1/2025',2)
+    j3 = Job('Paul', 'Teaching', 14.12, '12/11/2025', 3)
+    j4 = Job('Paul', 'Teaching', 14.12, '12/11/2025', 3)
+    jm = JobManager([j,j1,j2,j3,j4])
+
+    # Test the search by name and date method (if there is and if there is not).
+    search = jm.search_by_name_and_date('Paul', '12/11/2025')
+    assert isinstance(search, list)
+    assert all(item in search for item in (j3,j4))
+    assert all (item not in search for item in (j,j1,j2))
+
+    search = jm.search_by_name_and_date('David', '20/4/2025')
+    assert search == []
+
+    # Test to ensure that both name and date must match completely.
+    search = jm.search_by_name_and_date('Minh', '2/1/2025')
+    assert isinstance(search, list)
+    assert j1 in search
+    assert all(item not in search for item in (j,j2,j3,j4))
+
+    # Test invalid name and date (both must be string).
+    with pytest.raises(TypeError):
+        search = jm.search_by_name_and_date('Minh', 12/11/2025)
+        search = jm.search_by_name_and_date(2, '12/11/2025')
+        search = jm.search_by_name_and_date(['Minh'], ['12/11/2025'])
 
 
 
