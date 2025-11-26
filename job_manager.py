@@ -89,7 +89,7 @@ class JobManager:
         total_hours += job.get_hours()
 
         #Value check
-        if total_hours < 8:
+        if total_hours <= 8:
             self.__jobs.append(job)
         else:
             raise ValueError('The total hours exceed 8 hours')
