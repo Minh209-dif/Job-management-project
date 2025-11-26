@@ -66,7 +66,7 @@ def test_job_manager_edit_job_valid_and_invalid():
     # Cannot edit any object except job.
     with pytest.raises(TypeError):
         jm.edit_job('Not a job', j1)
-        jm.edit_job(j1, 'Not a ob')
+        jm.edit_job(j1, 'Not a job')
         jm.edit_job('Not a job', 'Not a job')
 
     # Cannot edit non-existent job.
@@ -144,6 +144,45 @@ def test_search_by_name_and_date():
         search = jm.search_by_name_and_date(2, '12/11/2025')
         search = jm.search_by_name_and_date(['Minh'], ['12/11/2025'])
 
+def test_total_cost_per_name():
+    j = Job('Minh', 'Teaching', 13.58, '12/11/2025', 4)
+    j1 = Job('Paul', 'Teaching', 13.58, '12/11/2025', 4)
+    j2 = Job('Paul', 'Cook', 13.58, '12/11/2025', 4)
+    j3 = Job('Paul', 'Cook', 12.10, '2/2/2025', 4)
+    jm = JobManager([j,j1,j2,j3])
 
+    # Test the total cost per name (if there is name and there is not)
+    total_cost = jm.get_total_cost_per_name(['Minh','Paul','David'])
+    assert isinstance(total_cost, dict)
+    assert total_cost == {'Minh':54.32, 'Paul': 157.04}
+    assert total_cost['Minh'] == 54.32
+    assert total_cost['Paul'] == 157.04
+    assert len(total_cost) == 2
 
+    total_cost = jm.get_total_cost_per_name(['David'])
+    assert total_cost == {}
+
+    # Test invalid input (must be a list of string)
+    with pytest.raises(TypeError):
+        jm.get_total_cost_per_name(('Minh','Paul'))
+        jm.get_total_cost_per_name('Minh')
+        jm.get_total_cost_per_name(['Minh', 12])
+
+def test_category_count_per_name():
+    j = Job('Minh', 'Teaching', 13.58, '12/11/2025', 4)
+    j1 = Job('Paul', 'Teaching', 13.58, '12/11/2025', 4)
+    j2 = Job('Paul', 'Cook', 13.58, '12/11/2025', 4)
+    j3 = Job('Paul', 'Cook', 12.10, '2/2/2025', 4)
+    jm = JobManager([j,j1,j2,j3])
+    category_count = jm.get_category_count_per_name()
+
+    # Test the function counting the category per name
+    assert isinstance(category_count,dict)
+    assert  category_count== {'Minh': {'Teaching':1},
+                              'Paul': {'Teaching':1, 'Cook':2}}
+
+    # Test the function if the job manager is empty
+    jm = JobManager()
+    category_count = jm.get_category_count_per_name()
+    assert category_count == {}
 
