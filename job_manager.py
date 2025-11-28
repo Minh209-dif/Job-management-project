@@ -34,8 +34,9 @@ class JobManager:
 
         # Assign the jobs from the parameter to the list
         if jobs is not None:
-            for i in jobs:
-                self.add_job(i)
+            for job in jobs:
+                self.add_job(job)
+
 
     def get_jobs(self):
         """
@@ -46,6 +47,7 @@ class JobManager:
         """
         return self.__jobs
 
+
     def __str__(self):
         """
         Return a string version of all the jobs inside the job management system.
@@ -53,7 +55,8 @@ class JobManager:
         Return:
             str: each job is listed on each line
         """
-        return f'Job Manager: {'\n'.join(str(x) for x in self.__jobs)}'
+        return f'Job Manager: {len(self.__jobs)} jobs'
+
 
     def __repr__(self):
         """
@@ -63,7 +66,8 @@ class JobManager:
         Return:
             str: a string with all the jobs inside the system
         """
-        return f'JobManager({' ,'.join(repr(x) for x in self.__jobs)})'
+        return f'JobManager({self.__jobs})'
+
 
     def add_job(self, job):
         """
@@ -84,8 +88,8 @@ class JobManager:
         #Compute the total hours of working per day
         total_jobs_per_day = self.search_by_name_and_date(job.get_name(), job.get_date())
         total_hours = 0
-        for i in total_jobs_per_day:
-            total_hours += i.get_hours()
+        for a_job in total_jobs_per_day:
+            total_hours += a_job.get_hours()
         total_hours += job.get_hours()
 
         #Value check
@@ -93,6 +97,7 @@ class JobManager:
             self.__jobs.append(job)
         else:
             raise ValueError('The total hours exceed 8 hours')
+
 
     def remove_job(self, job):
         """
@@ -111,13 +116,14 @@ class JobManager:
 
         count = 0
         #Find and remove the job
-        for i in self.__jobs:
-            if i == job:
-                self.__jobs.remove(i)
+        for a_job in self.__jobs:
+            if a_job == job:
+                self.__jobs.remove(a_job)
                 count += 1
 
         if count == 0:
             raise ValueError('Cannot find the job to remove')
+
 
     def edit_job(self, old_job, new_job):
         """
@@ -155,7 +161,8 @@ class JobManager:
         if not isinstance(category, str):
             raise TypeError(f'Category must be a string')
 
-        return [i for i in self.__jobs if i.get_category() == category]
+        return [job for job in self.__jobs if job.get_category() == category]
+
 
     def search_by_rate(self, rate):
         """
@@ -177,7 +184,8 @@ class JobManager:
         if rate < 0:
             raise ValueError(f'Rate must be a positive value')
 
-        return [i for i in self.__jobs if i.get_rate() == rate]
+        return [job for job in self.__jobs if job.get_rate() == rate]
+
 
     def search_by_name_and_date(self, name, date):
         """
@@ -200,20 +208,24 @@ class JobManager:
         if not isinstance(date, str):
             raise TypeError(f'Date must be a string')
 
-        return [i for i in self.__jobs if (i.get_name() == name) and (i.get_date() == date)]
+        return [job for job in self.__jobs if (job.get_name() == name) and (job.get_date() == date)]
+
 
     def __build_jobs_index(self):
         """
-        Turn the job list into a dictionary with the key is the name of the worker.
+        Turn the job list into a dictionary with the key is the name of the worker and the value is
+        a list of all the jobs allocated to that worker.
+
         Create a new dictionary embedded within the system: jobs_index.
         """
         self.__jobs_index = {}
-        for i in self.__jobs:
-            name = i.get_name()
+        for job in self.__jobs:
+            name = job.get_name()
             if name in self.__jobs_index:
-                self.__jobs_index[name].append(i)
+                self.__jobs_index[name].append(job)
             else:
-                self.__jobs_index[name] = [i]
+                self.__jobs_index[name] = [job]
+
 
     def get_total_cost_per_name(self, names):
         """
@@ -232,13 +244,17 @@ class JobManager:
         self.__build_jobs_index()
         if not isinstance(names, list):
             raise TypeError('Names entered must be a list')
+        for name in names:
+            if not isinstance(name, str):
+                raise TypeError('Each name must be a string')
 
         total_cost_per_name = {}
-        for i in names:
-            if i in self.__jobs_index:
-                total_cost_per_name[i] = sum((j.get_rate()*j.get_hours()) for j in self.__jobs_index[i])
-
+        for name in names:
+            if name in self.__jobs_index:
+                total_cost_per_name[name] = sum((job.get_rate()*job.get_hours())
+                                             for job in self.__jobs_index[name])
         return total_cost_per_name
+
 
     def get_category_count_per_name(self):
         """
@@ -252,15 +268,13 @@ class JobManager:
         total_category_count_per_name = {}
         for key, value in self.__jobs_index.items():
             category_dict = {}
-            for i in value:
-                if i.get_category() in category_dict:
-                    category_dict[i.get_category()] += 1
+            for job in value:
+                if job.get_category() in category_dict:
+                    category_dict[job.get_category()] += 1
                 else:
-                    category_dict[i.get_category()] = 1
+                    category_dict[job.get_category()] = 1
             total_category_count_per_name[key] = category_dict
-
         return total_category_count_per_name
-
 
 
     def load_from_file(self, file_name):
@@ -269,6 +283,7 @@ class JobManager:
         """
         try:
             with open(file_name, 'r') as file:
+                # Read the header of the csv file first.
                 line = file.readline()
                 while True:
                     line = file.readline()
@@ -277,13 +292,15 @@ class JobManager:
                     name, category, rate, date, hours = line.strip().split(',')
                     self.add_job(Job(name, category, float(rate), date, int(hours)))
         except FileNotFoundError:
-            print('Cannot find the file name')
+            raise FileNotFoundError('Cannot find the file')
 
 
     def save_to_file(self, file_name):
         """
         Write to a csv file all job details found in the job management system.
         """
+        if not file_name.endswith('.csv'):
+            raise TypeError('This is not a csv file')
         with open(file_name, 'w') as file:
             file.write('name,category,rate,date,hours\n')
             for i in self.__jobs:
