@@ -1,3 +1,11 @@
+"""
+test_job_object.py
+
+This module defines several test cases for the job object class.
+It tests every function in the job object and points out which
+cases will lead to error. This module uses pytest to carry out
+the test.
+"""
 import pytest
 from job import Job
 
@@ -10,6 +18,7 @@ def test_good_job():
     assert j1.__str__() == 'Job("Minh", "Teaching", 14.12, "12/11/2025", 6)'
     assert j1.__repr__() == 'Job("Minh", "Teaching", 14.12, "12/11/2025", 6)'
 
+
 def test_job_getter():
     j1 = Job('Minh', 'Teaching', 14.12, '12/11/2025', 6)
     # Test all the getter in the job object.
@@ -18,6 +27,7 @@ def test_job_getter():
     assert j1.get_rate() ==14.12
     assert j1.get_date() == '12/11/2025'
     assert j1.get_hours() == 6
+
 
 def test_equality_and_hashing():
     j1 = Job('Minh', 'Teaching', 14.12, '12/11/2025', 6)
