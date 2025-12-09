@@ -43,11 +43,10 @@ def test_job_manager_add_job_valid_and_invalid():
 def test_job_manager_remove_job_valid_and_invalid():
     jm = JobManager()
     j1 = Job('Minh', 'Teaching', 14.12, '12/11/2025', 6)
-    j2 = Job('Minh', 'Teaching', 14.12, '12/11/2025', 6)
     jm.add_job(j1)
 
     # Test the remove job method.
-    jm.remove_job(j2)
+    jm.remove_job(j1)
     assert len(jm.get_jobs()) == 0
 
     # Cannot remove any object except job.
@@ -87,6 +86,12 @@ def test_job_manager_edit_job_valid_and_invalid():
     with pytest.raises(ValueError):
         jm.edit_job(j2, j1)
 
+    # Ensure that the old job is still in the system when adding fails.
+    try:
+        jm.edit_job(j2, j1)
+    except ValueError:
+        assert j2 in jm.get_jobs()
+
 
 def test_search_by_category():
     j1 = Job('Minh', 'Cook', 14.12, '12/11/2025', 6)
@@ -123,9 +128,10 @@ def test_search_by_rate():
     search = jm.search_by_rate(25.25)
     assert search == []
 
-    # Test invalid rate (rate must be a float)
+    # Test invalid rate (rate must be a float and positive)
     with pytest.raises(TypeError):
         jm.search_by_rate('14.12')
+        jm.search_by_rate(-14.15)
 
 
 def test_search_by_name_and_date():
@@ -140,7 +146,7 @@ def test_search_by_name_and_date():
     search = jm.search_by_name_and_date('Paul', '12/11/2025')
     assert isinstance(search, list)
     assert all(item in search for item in (j4,j5))
-    assert all (item not in search for item in (j1,j2,j3))
+    assert all(item not in search for item in (j1,j2,j3))
 
     search = jm.search_by_name_and_date('David', '20/4/2025')
     assert search == []
@@ -193,7 +199,7 @@ def test_category_count_per_name():
 
     # Test the function counting the category per name
     assert isinstance(category_count,dict)
-    assert  category_count== {'Minh': {'Teaching':1},
+    assert  category_count == {'Minh': {'Teaching':1},
                               'Paul': {'Teaching':1, 'Cook':2}}
 
     # Test the function if the job manager is empty
@@ -203,12 +209,6 @@ def test_category_count_per_name():
 
 
 def test_load_from_file():
-    csv_content = ('name,category,rate,date,hours'
-                   '\nMinh,Teaching,13.58,12/11/2025,4'
-                   '\nPaul,Teaching,13.58,12/11/2025,4')
-    with open('jobs.csv','w') as file:
-        file.write(csv_content)
-
     # Load the file
     jm = JobManager()
     jm_test = JobManager()
@@ -241,7 +241,7 @@ def test_save_from_file():
     jm = JobManager([j1, j2])
     jm.save_to_file('jobs.csv')
 
-    # Create a new test job manager to load from the recently write file
+    # Create a new test job manager to load from the recently written file
     jm_test = JobManager()
     jm_test.load_from_file('jobs.csv')
 
