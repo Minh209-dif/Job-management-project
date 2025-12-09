@@ -139,8 +139,15 @@ class JobManager:
             who have to work for more than 8 hours a day.
         """
 
+        # Remove the old job from the system
         self.remove_job(old_job)
-        self.add_job(new_job)
+
+        # Add the new job to the system and ensure the integrity of the system.
+        try:
+            self.add_job(new_job)
+        except ValueError:
+            self.__jobs.append(old_job)
+            raise ValueError('The total hours exceed 8 hours')
 
 
     def search_by_category(self, category):
