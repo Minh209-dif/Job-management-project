@@ -1,7 +1,7 @@
 CSC1034: Project 2 
 ====================
 
-This package is built as a part of the CSC1034: Portfolio-2.
+This package is built as a part of the CSC1034: Portfolio-1.
 
 ---
 # Use of the project
@@ -9,6 +9,7 @@ This package is built as a part of the CSC1034: Portfolio-2.
 ## Purpose
 This project is written in Python to develop classes to illustrate a simple job application system.
 This project aims at good design and good practice. Therefore, an end-user application is not developed.
+
 
 ## Initialise
 1. To use this project, the user has to clone the project from online repository on GitHub or
@@ -24,32 +25,36 @@ and job manager object containing the methods (description in details below) to 
 simple job application system. To run these file, the user does not need any dependency.
 
 
-4. The test_job_object.py and test_job_manager.py are the two test file for each object to ensure that they
-function as intended. These files are built on a dependency called pytest. The name of this dependency is
-included in the requirements.txt. The user can download this by using `pip` function of python in the terminal:
-`pip install -r requirements.txt`
-
-
-5. The data.csv and jobs.csv are test data for the test file to run.
-
-
-6. To run the test files, the user uses the terminal: `pytest test_job_object.py -v` or 
-`pytest test_job_manager.py -v` depending on the file.
-
 ## Functions of this project
 
 This project created two classes for job object and job manager object.
-1. The job object simulate real world job. 
 
-* It has several attributes including: name (string), category (string), rate (float), date (string), and hours (int).
-* It only allows positive values for rate and hours.
-* It cannot allocate more than 6 hours of work per job.
 
-2. The job manager object simulate a job management system. It has several functions:
+1. **The job object simulate real world job:** 
+
+
+| **Function**                | **Description**                                                                                                                                                                                                                                                                              |
+|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Job()`                     | To generate a job object. This object stores a name of the worker, the category of the job, the rate, the date, and the hour.<br/>- name (str)<br/>- category (str)<br/>- rate (float): need to be positive<br/>- date (str)<br/>- hours (int): need to be positive and no more than 6 hours |
+| `get_name()`                | To return the name of the job.                                                                                                                                                                                                                                                               |
+| `get_category()`            | To return the category of the job.                                                                                                                                                                                                                                                           |
+| `get_rate()`                | To return the rate of the job.                                                                                                                                                                                                                                                               |
+| `get_date()`                | To return the date of the job.                                                                                                                                                                                                                                                               |
+| `get_hours()`               | To return the hours of the job.                                                                                                                                                                                                                                                              |
+| `__str__()`                 | To return the string representation of the job.                                                                                                                                                                                                                                              |
+| `__repr__()`                | To return the representation or the construction of the job.                                                                                                                                                                                                                                 |
+| `__eq__()`                  | To ensure two jobs with the same attributes are equal.                                                                                                                                                                                                                                       |
+| `__hash__()`                | To rewrite the hash function so that the equality check is correct.                                                                                                                                                                                                                          | 
+
+
+2. **The job manager object simulate a job management system. It has several functions:**
+
 
 | **Function**                          | **Description**                                                                                                                                                                                                                                                 |
 |---------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `JobManager()`                        | To generate a job manager object. This object stores a list of all job objects.                                                                                                                                                                                 |
+| `__str__()`                           | To return the total number of jobs inside the system.                                                                                                                                                                                                           |
+| `__repr__()`                          | To return the representation or the construction of the system.                                                                                                                                                                                                 |
 | `add_job(job)`                        | To add a job to the system. The system ensure the parameter is a job object and the worker cannot work more than 8 hours a day.                                                                                                                                 |
 | `remove_job(job)`                     | To remove a job from the system. The system ensure the parameter is a job object and the user cannot delete a non-existent job.                                                                                                                                 |
 | `edit_job(old_job, new_job)`          | To edit a job in the system. The system ensure the user cannot edit a non-existent job or edit a worker working more than 8 hours<br/>a day. The parameters must be job objects.                                                                                |
@@ -60,6 +65,24 @@ This project created two classes for job object and job manager object.
 | `get_category_count_per_name()`       | To return a dictionary that maps name (string) in the system to a dictionary, that maps category (string) to the total number of jobs (int)<br/> of that category found in the system. If there is no worker in the system, it will return an empty dictionary. |
 | `load_from_file(file_name)`           | To read from a csv file of job details and add them to the system. If the programme cannot find the file, it raise an error.                                                                                                                                    |
 | `save_from_file(file_name)`           | To write to a csv file all job details found in the system. The file name must have the format '.csv'. Otherwise, the system raise an error.                                                                                                                    |
+
+
+## Testing
+This project comes with 2 test files and 2 data files. The test_job_object.py and test_job_manager.py are the two test 
+files for each object to ensure that they function as intended. The instructions to run these test files are below:
+
+1. These files are built on a dependency called pytest. The name of this dependency is
+included in the requirements.txt. The user can download this by using `pip` function of python in the terminal:
+`pip install -r requirements.txt`
+
+
+2. The data.csv and jobs.csv are test data for the test file to run. data.csv is for read from file and jobs.csv is for
+write to file (jobs.csv has several data inside, but it will not affect the test since the write function will overwrite
+every data.)
+
+
+3. To run the test files, the user uses the terminal: `pytest test_job_object.py -v` or 
+`pytest test_job_manager.py -v` depending on the file.
 
 
 ## Reference
@@ -74,7 +97,11 @@ this improves my time complexity in the get_total_cost_per_name().
 
 2. I used ChapGPT to understand how to read from and write to a file. 
 * It helps me read from a file and ignore the heading by read the first line outside the loop: `line = file.readline()`
+
+
 * It helps me with a method called sequence unpacking: `name, category, rate, date, hours = line.strip().split(',')`
+
+
 * It helps me to check whether a file name is in csv format or not: `if not file_name.endswith('.csv'):`
 
 
