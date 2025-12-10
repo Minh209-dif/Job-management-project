@@ -224,7 +224,11 @@ class JobManager:
         a list of all the jobs allocated to that worker.
 
         Create a new dictionary embedded within the system: jobs_index.
+
+        Return:
+            dict: a job index to look for information.
         """
+        # Create the job index
         self.__jobs_index = {}
         for job in self.__jobs:
             name = job.get_name()
@@ -232,6 +236,8 @@ class JobManager:
                 self.__jobs_index[name].append(job)
             else:
                 self.__jobs_index[name] = [job]
+
+        return self.__jobs_index
 
 
     def get_total_cost_per_name(self, names):
@@ -247,19 +253,23 @@ class JobManager:
         Return:
             dict: a dictionary that maps each worker found in names to the total cost.
         """
-        #Type check
-        self.__build_jobs_index()
+        # Create the job index from the function
+        job_index = self.__build_jobs_index()
+
+        # Type check
         if not isinstance(names, list):
             raise TypeError('Names entered must be a list')
         for name in names:
             if not isinstance(name, str):
                 raise TypeError('Each name must be a string')
 
+        # Create the dictionary
         total_cost_per_name = {}
         for name in names:
-            if name in self.__jobs_index:
+            if name in job_index:
                 total_cost_per_name[name] = sum((job.get_rate()*job.get_hours())
-                                             for job in self.__jobs_index[name])
+                                             for job in job_index[name])
+
         return total_cost_per_name
 
 
@@ -271,9 +281,12 @@ class JobManager:
             dict: a dictionary that maps name to a dictionary, that maps category to the total number of jobs
             of that category found in the system.
         """
-        self.__build_jobs_index()
+        # Create the job index from the function
+        job_index = self.__build_jobs_index()
+
+        # Create the dictionary
         total_category_count_per_name = {}
-        for key, value in self.__jobs_index.items():
+        for key, value in job_index.items():
             category_dict = {}
             for job in value:
                 if job.get_category() in category_dict:
@@ -281,6 +294,7 @@ class JobManager:
                 else:
                     category_dict[job.get_category()] = 1
             total_category_count_per_name[key] = category_dict
+
         return total_category_count_per_name
 
 
