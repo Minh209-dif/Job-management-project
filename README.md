@@ -8,29 +8,29 @@ This package is built as a part of the CSC1034: Portfolio-1.
 
 ## Purpose
 This project is written in Python to develop classes to illustrate a simple job application system.
-This project aims at good design and good practice. Therefore, an end-user application is not developed.
+This project aims for good design and good practice. Therefore, an end-user application is not developed.
 
 
 ## Initialise
-1. To use this project, the user has to clone the project from online repository on GitHub or
+1. To use this project, the user has to clone the project from the online repository on GitHub or
 download all the given files.
 
 
 2. This project is created with Python version 3.13.9. Therefore, the user must have the correct 
-Python version before running. To check the version, type `python` in the terminal to check.
+Python version before running. To check the version, type `python` in the terminal.
 
 
-3. There are two main files which are job.py and job_manager.py. These files are the job object 
+3. There are two main files, which are job.py and job_manager.py. These files are the job object 
 and job manager object containing the methods (description in details below) to simulate a 
-simple job application system. To run these file, the user does not need any dependency.
+simple job application system. To run these files, the user does not need any dependencies.
 
 
 ## Functions of this project
 
-This project created two classes for job object and job manager object.
+This project created two classes: job object and job manager object.
 
 
-1. **The job object simulate real world job:** 
+1. **The job object simulates real world job:** 
 
 
 | **Function**                | **Description**                                                                                                                                                                                                                                                                              |
@@ -47,7 +47,7 @@ This project created two classes for job object and job manager object.
 | `__hash__()`                | To rewrite the hash function so that the equality check is correct.                                                                                                                                                                                                                          | 
 
 
-2. **The job manager object simulate a job management system. It has several functions:**
+2. **The job manager object simulates a job management system. It has several functions:**
 
 
 | **Function**                          | **Description**                                                                                                                                                                                                                                                 |
@@ -60,7 +60,7 @@ This project created two classes for job object and job manager object.
 | `edit_job(old_job, new_job)`          | To edit a job in the system. The system ensure the user cannot edit a non-existent job or edit a worker working more than 8 hours<br/>a day. The parameters must be job objects.                                                                                |
 | `search_by_category(category)`        | To find a job in the system with a specific category. The category must be a string. The system will return a list of all matched jobs. <br/>However, if there is not any matched job, it will return an empty list.                                            |
 | `search_by_rate(rate)`                | To find a job in the system with a specific rate. The rate must be a float. The system will return a list of all matched jobs. <br/>However, if there is not any matched job, it will return an empty list.                                                     |
-| `search_by_name_and_date(name, date)` | To find a jbo in the system with a specific name and date. The parameters must be string. The system will return a list of all<br/>matched jobs. However, if there is not any matched job, it will return an empty list.                                        |
+| `search_by_name_and_date(name, date)` | To find a job in the system with a specific name and date. The parameters must be string. The system will return a list of all<br/>matched jobs. However, if there is not any matched job, it will return an empty list.                                        |
 | `get_total_cost_per_name(names)`      | To return a dictionary that maps each worker found in names (list of string) to the total cost (float) of the work allocated <br/>in the system for that worker. If there is no worker found in names, it will return an empty dictionary.                      |
 | `get_category_count_per_name()`       | To return a dictionary that maps name (string) in the system to a dictionary, that maps category (string) to the total number of jobs (int)<br/> of that category found in the system. If there is no worker in the system, it will return an empty dictionary. |
 | `load_from_file(file_name)`           | To read from a csv file of job details and add them to the system. If the programme cannot find the file, it raise an error.                                                                                                                                    |
@@ -71,13 +71,12 @@ This project created two classes for job object and job manager object.
 This project comes with 2 test files and 2 data files. The test_job_object.py and test_job_manager.py are the two test 
 files for each object to ensure that they function as intended. The instructions to run these test files are below:
 
-1. These files are built on a dependency called pytest. The name of this dependency is
-included in the requirements.txt. The user can download this by using `pip` function of python in the terminal:
-`pip install -r requirements.txt`
+1. These files are built on a dependency called pytest. The name of this dependency is included in the requirements.txt.
+The user can download this by using `pip` function of Python in the terminal: `pip install -r requirements.txt`
 
 
-2. The data.csv and jobs.csv are test data for the test file to run. data.csv is for read from file and jobs.csv is for
-write to file (jobs.csv has several data inside, but it will not affect the test since the write function will overwrite
+2. The data.csv and jobs.csv are test data for the test file to run. data.csv is for reading from file and jobs.csv is 
+for saving to file (jobs.csv has several data inside, but it will not affect the test since the write function will overwrite
 every data.)
 
 
@@ -92,10 +91,10 @@ every data.)
 1. I used ChatGPT to improve my method by creating a job index dictionary:
 `def __build_jobs_index(self):`
 
-* By creating an index with the key is the name of the worker, I can find the name of the worker much faster. Thus,
+* By creating an index with the key being the name of the worker, I can find the name of the worker much faster. Thus,
 this improves my time complexity in the get_total_cost_per_name().
 
-2. I used ChapGPT to understand how to read from and write to a file. 
+2. I used ChatGPT to understand how to read from and write to a file. 
 * It helps me read from a file and ignore the heading by read the first line outside the loop: `line = file.readline()`
 
 
